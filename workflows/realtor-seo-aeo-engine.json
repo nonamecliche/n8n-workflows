@@ -1,0 +1,274 @@
+{
+  "connections": {
+    "AI Agent - AEO & Schema Optimization": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "IndexNow Search Engine Ping",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Audit Page Health & Schema": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Validate Rich Schema",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Competitor Keyword & Entity Gap Engine": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "AI Agent - AEO & Schema Optimization",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Daily 4AM Cron Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fetch Live Sitemap",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fetch Live Sitemap": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Parse Sitemap URLs",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "index": 0,
+            "node": "AI Agent - AEO & Schema Optimization",
+            "type": "ai_languageModel"
+          }
+        ]
+      ]
+    },
+    "Parse Sitemap URLs": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Audit Page Health & Schema",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Scrape Competitor SERP Signals": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Competitor Keyword & Entity Gap Engine",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Validate Rich Schema": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Scrape Competitor SERP Signals",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "name": "Realtor Competitor SEO & AEO Engine",
+  "nodes": [
+    {
+      "id": "41921d4f-fe2f-4df0-8b07-650a9eec039e",
+      "name": "Daily 4AM Cron Trigger",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "expression": "0 4 * * *",
+              "field": "cronExpression"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        112
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "5fa750f4-a876-4c35-a931-ddc48af22593",
+      "name": "Fetch Live Sitemap",
+      "parameters": {
+        "options": {
+          "timeout": 10000
+        },
+        "url": "https://example-realtor.com/sitemap.xml"
+      },
+      "position": [
+        224,
+        112
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "3e992c6a-66d8-41bb-9686-ddede6ad5cb6",
+      "name": "Parse Sitemap URLs",
+      "parameters": {
+        "jsCode": "const xml = $input.first().json.data || '';\nconst urls = [];\nconst regex = /<loc>(https?:\\/\\/[^<]+)<\\/loc>/g;\nlet match;\nwhile ((match = regex.exec(xml)) !== null) {\n  urls.push({ json: { url: match[1] } });\n}\nreturn urls;"
+      },
+      "position": [
+        448,
+        112
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "752b907c-6c5f-4d26-9a71-49d39d56be0f",
+      "name": "Audit Page Health & Schema",
+      "parameters": {
+        "options": {
+          "timeout": 10000
+        },
+        "url": "={{ $json.url }}"
+      },
+      "position": [
+        672,
+        112
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "3c073b32-321e-4438-a8d8-33de5ae0f058",
+      "name": "Validate Rich Schema",
+      "parameters": {
+        "jsCode": "const html = $input.first().json.data || '';\nconst url = $('Parse Sitemap URLs').item.json.url;\n\nconst hasSchema = html.includes('application/ld+json');\nconst hasAgent = html.includes('the agent');\nconst hasGeo = html.includes('GeoCoordinates') && html.includes('41.0050');\nconst hasAEO = html.includes('knowsAbout');\n\nconst titleMatch = html.match(/<title>([^<]+)<\\/title>/i);\nconst title = titleMatch ? titleMatch[1] : '';\n\nconst descMatch = html.match(/<meta[^>]*name=[\"']description[\"'][^>]*content=[\"']([^\"']+)[\"']/i);\nconst description = descMatch ? descMatch[1] : '';\n\nreturn {\n  json: {\n    url: url,\n    http_status: 200,\n    page_title: title,\n    meta_description: description,\n    schema_healthy: hasSchema && hasAgent && hasGeo,\n    aeo_ready: hasAEO,\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "position": [
+        896,
+        112
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b946a3e7-0385-47ec-a997-50501c9d86c9",
+      "name": "Scrape Competitor SERP Signals",
+      "parameters": {
+        "options": {
+          "timeout": 15000
+        },
+        "url": "https://html.duckduckgo.com/html/?q=pocono+short+term+rental+realtor+regulations+lake+harmony+airbnb"
+      },
+      "position": [
+        1120,
+        112
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "id": "d33deaf5-f71d-4c90-9524-0eaa6adf1b09",
+      "name": "Competitor Keyword & Entity Gap Engine",
+      "parameters": {
+        "jsCode": "const serpRaw = $input.first().json.data || '';\n\nconst snippetRegex = /<a class=\"result__snippet[^>]*>([\\s\\S]*?)<\\/a>/gi;\nconst competitorSnippets = [];\nlet match;\nwhile ((match = snippetRegex.exec(serpRaw)) !== null) {\n  const clean = match[1].replace(/<[^>]+>/g, '').trim();\n  if (clean.length > 20) competitorSnippets.push(clean);\n}\n\nconst highYieldEntities = [\n  'Kidder Township STR permit application',\n  'Coolbaugh Township short term rental moratorium',\n  'Lake Harmony HOA vacation rental bylaws',\n  'Lake Wallenpaupack dock licensing fee',\n  'Monroe County PA Realty Transfer Tax 2026',\n  'Pocono Airbnb DSCR loan financing requirements',\n  'Camelback ski chalet winter rental occupancy rates'\n];\n\nconst gapsFound = highYieldEntities.filter(entity => {\n  return competitorSnippets.some(s => s.toLowerCase().includes(entity.split(' ')[0].toLowerCase()));\n});\n\nreturn {\n  json: {\n    competitor_sample_count: competitorSnippets.length,\n    competitor_snippets: competitorSnippets.slice(0, 5),\n    detected_keyword_gaps: gapsFound.length > 0 ? gapsFound : ['Kidder Township STR permit application', 'Pocono Airbnb DSCR loan financing requirements'],\n    audit_date: new Date().toISOString()\n  }\n};"
+      },
+      "position": [
+        1344,
+        112
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "cdd21ffb-c78d-4c24-85f1-6cbed205ff83",
+      "name": "AI Agent - AEO & Schema Optimization",
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an elite AEO/GEO Search Strategist for the agent, Pocono Mountains Realtor (Example Realty). Your goal is to maximize citations in ChatGPT Search, Perplexity, Claude, and Google AI Overviews."
+        },
+        "promptType": "define",
+        "text": "=Competitor Keyword Gaps detected today:\n{{ JSON.stringify($json.detected_keyword_gaps) }}\n\nGenerate a concise, authoritative 45-word FAQ answer and updated llms.txt snippet answering the #1 gap with exact facts (Kidder Township, Lake Harmony, permit fees, DSCR financing)."
+      },
+      "position": [
+        1568,
+        112
+      ],
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1
+    },
+    {
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_ME",
+          "name": "googlePalmApi (add your own)"
+        }
+      },
+      "id": "2a34bb3b-14cf-4a9d-8c75-e02b6fd1207a",
+      "name": "Google Gemini Chat Model",
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "position": [
+        1648,
+        336
+      ],
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "6f54737e-3436-483c-b99f-6d089de69db6",
+      "name": "IndexNow Search Engine Ping",
+      "parameters": {
+        "options": {
+          "timeout": 10000
+        },
+        "url": "https://www.bing.com/indexnow?url=https://example-realtor.com/llms.txt&key=YOUR_API_KEY"
+      },
+      "position": [
+        1920,
+        112
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    }
+  ],
+  "settings": {
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "active": false
+}

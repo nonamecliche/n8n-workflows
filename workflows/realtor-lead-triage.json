@@ -1,0 +1,900 @@
+{
+  "connections": {
+    "AI Intent & Entity Extractor": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Code: Enforce Rules & Map Schema",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Branch A hot lead": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Twilio: Priority Alert to the agent",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Code: Enforce Rules & Map Schema": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Switch: Lead Triage Router",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Code: Normalize Inbound Payload": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "IF: Payload Accepted?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Create lead from field note": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Twilio: Confirm Field Note to the agent",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "IF: Meta Verification Challenge?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "index": 0,
+            "node": "AI Intent & Entity Extractor",
+            "type": "ai_languageModel"
+          }
+        ]
+      ]
+    },
+    "IF: Meta Sender ID Present?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Meta Graph API: Send/Queue DM Reply",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "IF: Meta Verification Challenge?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Respond: Meta hub.challenge",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Respond: 200 OK ACK",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "IF: Payload Accepted?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "AI Intent & Entity Extractor",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "IF: Prospect Phone Provided?": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Twilio: Send Auto-SMS to Prospect",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "IF: Meta Sender ID Present?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Notion: Log General Inquiry (Branch B)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "IF: Meta Sender ID Present?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Respond: 200 OK ACK": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Code: Normalize Inbound Payload",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Switch: Lead Triage Router": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Branch A hot lead",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Notion: Log General Inquiry (Branch B)",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Create lead from field note",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Twilio: Priority Alert to the agent": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "IF: Prospect Phone Provided?",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook: Omnichannel Intake": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "IF: Meta Verification Challenge?",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "IF: Meta Verification Challenge?",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "name": "Realtor Lead Triage & CRM (Notion) + voice agent",
+  "nodes": [
+    {
+      "id": "40c9125d-ceae-4484-ab8e-21c1dd5b1bd2",
+      "name": "Webhook: Omnichannel Intake",
+      "parameters": {
+        "multipleMethods": true,
+        "options": {},
+        "path": "leads-intake",
+        "responseMode": "responseNode"
+      },
+      "position": [
+        0,
+        240
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2
+    },
+    {
+      "id": "f36d9591-6da1-47a8-923f-ce0147aab41a",
+      "name": "IF: Meta Verification Challenge?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-meta-mode",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "subscribe"
+            },
+            {
+              "id": "cond-meta-challenge",
+              "leftValue": "={{ $json.query['hub.challenge'] }}",
+              "operator": {
+                "operation": "notEmpty",
+                "singleValue": true,
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        256,
+        240
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "60c43147-fffb-4b8c-888f-b7005dc45a34",
+      "name": "Respond: Meta hub.challenge",
+      "parameters": {
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain"
+              }
+            ]
+          }
+        },
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}"
+      },
+      "position": [
+        512,
+        80
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "5afc45f7-12c2-4f83-bf03-7974488c12c5",
+      "name": "Respond: 200 OK ACK",
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        },
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"received\"\n}"
+      },
+      "position": [
+        512,
+        352
+      ],
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "762e57ec-ecb2-4df4-b3ab-6ef5d9193c90",
+      "name": "Code: Normalize Inbound Payload",
+      "parameters": {
+        "jsCode": "const raw = $input.item.json;\nconst body = raw.body || raw;\nconst query = raw.query || {};\n\nconst AGENT_PERSONAL_PHONE = '+15555550123';\n\n// Voice agent guard. Add ?token=YOUR_SECRET to the webhook URL you give ElevenLabs,\n// and put the same value here. Calls are rejected until this is changed.\nconst VOICE_WEBHOOK_TOKEN = 'CHANGE_ME';\n// Optional: only accept calls from these ElevenLabs agent ids. Empty = any agent.\nconst ALLOWED_AGENT_IDS = [];\n\nlet sourceChannel = 'website_form';\nlet sourceLabel = 'Website (Formspree)';\nlet messageText = '';\nlet senderPhone = null;\nlet senderEmail = null;\nlet senderName = null;\nlet metaSenderId = null;\nlet isAgentFieldNote = false;\nlet rejected = false;\nlet rejectReason = null;\n\n// 0. Phone call handled by the ElevenLabs voice agent (post-call webhook)\nif (body.type === 'post_call_transcription' && body.data) {\n  const d = body.data;\n  const collected = d.analysis?.data_collection_results || {};\n  const pick = (k) => collected[k]?.value ?? null;\n  const transcript = (d.transcript || [])\n    .filter(t => t.message)\n    .map(t => `${t.role === 'agent' ? 'Agent' : 'Caller'}: ${t.message}`)\n    .join('\\n');\n\n  sourceChannel = 'voice_agent_call';\n  sourceLabel = 'Phone (AI receptionist)';\n  senderName = pick('caller_name');\n  senderPhone = pick('callback_number')\n    || d.metadata?.phone_call?.external_number\n    || null;\n  messageText = `[Phone call summary] ${d.analysis?.transcript_summary || ''}\\n\\n${transcript}`.slice(0, 1900);\n\n  if (VOICE_WEBHOOK_TOKEN === 'CHANGE_ME' || String(query.token || '') !== VOICE_WEBHOOK_TOKEN) {\n    rejected = true;\n    rejectReason = 'voice webhook token missing or wrong';\n  } else if (ALLOWED_AGENT_IDS.length && !ALLOWED_AGENT_IDS.includes(d.agent_id)) {\n    rejected = true;\n    rejectReason = 'voice agent id not allowed';\n  } else if (!transcript) {\n    rejected = true;\n    rejectReason = 'empty call transcript';\n  }\n\n// Other ElevenLabs events (call audio, failed call) are not leads\n} else if (body.type === 'post_call_audio' || body.type === 'call_initiation_failure') {\n  sourceChannel = 'voice_agent_event';\n  sourceLabel = 'Phone (AI receptionist)';\n  rejected = true;\n  rejectReason = 'non-transcript voice event';\n\n// 1. Meta Business Suite (Instagram / Facebook DMs)\n} else if (body.source === 'instagram_dm' || body.object === 'instagram' || (body.object === 'page' && body.entry?.[0]?.messaging?.[0]?.message)) {\n  const isIg = body.source === 'instagram_dm' || body.object === 'instagram';\n  sourceChannel = isIg ? 'instagram_dm' : 'facebook_dm';\n  sourceLabel = isIg ? 'Instagram DM' : 'Facebook DM';\n  \n  const messagingEvent = body.entry?.[0]?.messaging?.[0] || body.entry?.[0]?.changes?.[0]?.value;\n  messageText = messagingEvent?.message?.text || messagingEvent?.text || body.message || '';\n  metaSenderId = messagingEvent?.sender?.id || messagingEvent?.from?.id || body.meta_sender_id || null;\n  senderName = messagingEvent?.sender?.name || messagingEvent?.from?.username || body.sender_name || body.name || null;\n\n// 2. Email (Gmail / IMAP)\n} else if (body.from && (body.subject !== undefined || body.text !== undefined)) {\n  sourceChannel = 'email';\n  sourceLabel = 'Email';\n  senderEmail = typeof body.from === 'object' ? body.from.value?.[0]?.address : String(body.from || '');\n  senderName = typeof body.from === 'object' ? body.from.value?.[0]?.name : (body.sender_name || null);\n  messageText = String(body.text || body.subject || '');\n\n// 3. SMS & the agent Field Notes (Twilio)\n} else if (body.MessageSid || (body.From && body.Body !== undefined)) {\n  sourceChannel = 'twilio_sms';\n  sourceLabel = 'SMS';\n  messageText = String(body.Body || '');\n  senderPhone = String(body.From || '').trim();\n  if (senderPhone === AGENT_PERSONAL_PHONE) {\n    isAgentFieldNote = true;\n    sourceLabel = 'the agent Field Note';\n  }\n\n// 4. Website Forms (Formspree & Custom Forms)\n} else {\n  sourceChannel = body.source || 'website_form';\n  sourceLabel = 'Website (Formspree)';\n  \n  // Checks all name formats (first_name, last_name, sender_name, full_name)\n  if (body.first_name || body.last_name) {\n    senderName = `${body.first_name || ''} ${body.last_name || ''}`.trim();\n  } else {\n    senderName = body.sender_name || body.name || body.full_name || body['Full Name'] || null;\n  }\n  \n  senderPhone = body.phone || body.Phone || body.phone_number || null;\n  senderEmail = body.email || body.Email || null;\n  \n  const inquiry = body.inquiry_type ? `[Looking to: ${body.inquiry_type}] ` : '';\n  messageText = inquiry + String(body.message || body.Message || body.inquiry || body.notes || '');\n}\n\n// Voice payloads are large; keep only what the rest of the workflow uses\nconst baseBody = sourceChannel.startsWith('voice_agent') ? {} : body;\nconst baseRaw = sourceChannel.startsWith('voice_agent') ? {} : raw;\n\nreturn {\n  json: {\n    ...baseRaw,\n    body: {\n      ...baseBody,\n      message: messageText,\n      sender_name: senderName,\n      sender_phone: senderPhone,\n      sender_email: senderEmail,\n      meta_sender_id: metaSenderId,\n      source_channel: sourceChannel,\n      source_label: sourceLabel,\n      is_agent_field_note: isAgentFieldNote,\n      rejected: rejected,\n      reject_reason: rejectReason\n    }\n  }\n};",
+        "mode": "runOnceForEachItem"
+      },
+      "position": [
+        768,
+        352
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "4d78ff85-c2c8-4d26-bee1-e1cc00bd62e6",
+      "name": "IF: Payload Accepted?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-not-rejected",
+              "leftValue": "={{ $json.body.rejected === true }}",
+              "operator": {
+                "operation": "false",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        992,
+        352
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "e7d9b640-e8bf-4018-8288-fe9fc21e948d",
+      "name": "AI Intent & Entity Extractor",
+      "parameters": {
+        "hasOutputParser": true,
+        "promptType": "define",
+        "text": "=CRITICAL RULE: Return a single flat JSON object. DO NOT wrap your response inside an \"output\" property or key. Start your response directly with {\"prospect_name\": ...\nAnalyze the incoming real estate message for the agent (Example Realty, Pocono Mountains, PA - Monroe, Carbon, and Pike counties).\n\n### INBOUND CONTEXT:\n- Source Channel: {{ $json.body.source_channel }}\n- Is the agent's Own 10-Second Field Note?: {{ $json.body.is_agent_field_note }}\n- Pre-captured Sender Name: {{ $json.body.sender_name || 'None' }}\n- Pre-captured Sender Phone: {{ $json.body.sender_phone || 'None' }}\n- Pre-captured Sender Email: {{ $json.body.sender_email || 'None' }}\n- Incoming Message: {{ $json.body.message }}\n\n### PHONE CALL RULES (only when Source Channel is 'voice_agent_call'):\n- The Incoming Message is a summary and transcript of a phone call answered by the agent's AI receptionist. \"Caller\" is the prospect. \"Agent\" is the receptionist, never the prospect.\n- Take the prospect's name, phone, area and budget from what the Caller said.\n- urgency_level: do NOT mark 'Hot' just because the caller gave a phone number or asked for a call back. Every caller does. Mark 'Hot' only if they want to tour soon, are ready to make an offer, or have a deadline within about two weeks.\n- response_draft: write a short text message from the agent following up on their call (for example that he got their message and when he'll call back). Do not repeat the whole call.\n\n### EXTRACTION & VOICE INSTRUCTIONS:\n1. prospect_name: Extract the lead's name (string) or 'Friend' if not mentioned. If this is the agent's field note (e.g. 'Met Dave Miller at Penn Estates'), extract 'Dave Miller'.\n2. phone_number: Extract the prospect's phone number in strict E.164 format (e.g. '+15705551234') or null. If the agent sent the field note, extract the prospect's phone number from the note text, NOT the agent's sender number.\n3. email: Extract email string or null.\n4. buyer_type: Must be one of: 'STR Investor', 'Lakefront Buyer', 'Vacation Home', 'Primary Residence', 'Home Seller', 'General'.\n5. target_area: Extract the Pocono community, lake, town, or county (e.g. 'Penn Estates', 'Lake Harmony', 'Arrowhead Lake', 'Lake Naomi', 'Towamensing Trails', 'Lake Wallenpaupack', 'Stroudsburg', 'Jim Thorpe', 'Monroe County', 'Carbon County', 'Pike County'). Default to 'Pocono Mountains' if unspecified.\n6. budget: Numeric dollar amount (e.g. 400k -> 400000) or null.\n7. urgency_level: 'Hot', 'Medium', or 'Cold'. Mark 'Hot' if they mention touring soon ('tour tomorrow', 'this weekend'), making an offer ('ready to make offer'), or provide a phone number for immediate follow-up.\n8. response_draft: Write in 1st person directly as the agent. Use natural contractions ('don't', 'it's', 'that's', 'I'll', 'what's'). STRICT RULE: NEVER use em-dashes (—). Vary sentence lengths with short punchy thoughts. End with a specific, friendly question.\nCRITICAL OUTPUT RULES:\n- Output ONLY the raw JSON object. Never use markdown code blocks, backticks, or ```json.\n- Do NOT wrap the JSON inside an \"output\" key or object. The root keys must directly be \"prospect_name\", \"phone_number\", etc.\n- If Pre-captured Sender Name is provided and not 'None', use it for prospect_name.\n9. is_real_lead: Boolean. Mark TRUE if this is an actual person interested in buying, selling, or asking about Pocono homes. Mark FALSE if it is a cold sales pitch, marketing newsletter, vendor email, system notification, or spam."
+      },
+      "position": [
+        1216,
+        352
+      ],
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5
+    },
+    {
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_ME",
+          "name": "googlePalmApi (add your own)"
+        }
+      },
+      "id": "06f5b2c2-d55a-4387-a698-103f812477c8",
+      "name": "Google Gemini Chat Model",
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {}
+      },
+      "position": [
+        1184,
+        560
+      ],
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1
+    },
+    {
+      "id": "42eebc7e-82e3-47ec-a4ca-1e5ae7a9ce54",
+      "name": "Code: Enforce Rules & Map Schema",
+      "parameters": {
+        "jsCode": "const prev = $('Code: Normalize Inbound Payload').item.json;\nconst incoming = $input.item.json;\n\n// 1. Bulletproof JSON unwrap (handles raw strings, markdown fences, and outer wrappers)\nlet aiRaw = {};\nlet rawContent = incoming.text || incoming.output || incoming.message || incoming;\n\nif (typeof rawContent === 'string') {\n  const cleanStr = rawContent.replace(/```json/gi, '').replace(/```/g, '').trim();\n  try {\n    const parsed = JSON.parse(cleanStr);\n    aiRaw = parsed.output || parsed;\n  } catch (e) {\n    aiRaw = {};\n  }\n} else if (typeof rawContent === 'object' && rawContent !== null) {\n  aiRaw = rawContent.output || rawContent;\n}\n\nconst isVoiceCall = prev.body.source_channel === 'voice_agent_call';\n\n// 2. E.164 Phone Normalization\nlet rawPhone = aiRaw.phone_number || (!prev.body.is_agent_field_note ? prev.body.sender_phone : null);\nlet e164Phone = null;\nif (rawPhone) {\n  const digits = String(rawPhone).split('').filter(c => c >= '0' && c <= '9').join('');\n  if (digits.length === 10) {\n    e164Phone = '+1' + digits;\n  } else if (digits.length === 11 && digits.startsWith('1')) {\n    e164Phone = '+' + digits;\n  } else if (digits.length > 7) {\n    e164Phone = '+' + digits;\n  }\n}\n\n// 3. Clean 1st person tone & remove em-dashes\nlet cleanDraft = String(aiRaw.response_draft || '')\n  .replaceAll('—', ', ')\n  .replaceAll('–', ', ')\n  .replaceAll('--', ', ')\n  .replaceAll(' ,', ',')\n  .trim();\n\n// 4. Map Pocono Buyer Categories\nconst categoryMap = {\n  'STR Investor': 'STR Investor',\n  'Lakefront Buyer': 'Lakefront',\n  'Vacation Home': 'Vacation Home',\n  'Primary Residence': 'Primary',\n  'Home Seller': 'Seller',\n  'General': 'General'\n};\nconst buyerCategory = categoryMap[aiRaw.buyer_type] || 'General';\n\n// 5. Intent & Spam Detection\nconst msgLower = String(prev.body.message || '').toLowerCase();\nconst hasHighIntentWord = msgLower.includes('tour tomorrow') || \n  msgLower.includes('ready to make offer') || \n  msgLower.includes('make an offer') || \n  msgLower.includes('see it today') || \n  msgLower.includes('see it tomorrow') || \n  msgLower.includes('cash buyer') || \n  msgLower.includes('book a showing') || \n  msgLower.includes('schedule a tour') || \n  // \"call me\" is said on nearly every phone call, so it only counts for written messages\n  (!isVoiceCall && msgLower.includes('call me'));\n\n// A lead is genuine if explicitly true OR if they asked a genuine buying/selling question\nconst isRealLead = aiRaw.is_real_lead === true || \n  (aiRaw.is_real_lead !== false && (Boolean(e164Phone) || aiRaw.buyer_type !== 'General' || aiRaw.target_area !== 'Pocono Mountains'));\n\nconst isHighIntent = (aiRaw.urgency_level === 'Hot' || hasHighIntentWord);\nconst isAgentFieldNote = Boolean(prev.body.is_agent_field_note);\n\n// Every caller has a phone number, so for phone calls a number alone does not make a lead hot\nconst phoneCountsAsHot = Boolean(e164Phone) && !isVoiceCall;\n\nconst isHotLead = isRealLead && !isAgentFieldNote && (phoneCountsAsHot || isHighIntent);\nconst isGeneralInquiry = isRealLead && !isAgentFieldNote && !isHotLead;\n\nconst followUpDays = (isHotLead || isAgentFieldNote) ? 1 : 2;\nconst nextFollowUpDate = new Date(Date.now() + followUpDays * 86400000).toISOString().split('T')[0];\n\nreturn {\n  json: {\n    body: prev.body,\n    extracted: {\n      prospect_name: aiRaw.prospect_name || prev.body.sender_name || 'Friend',\n      phone_number: e164Phone,\n      email: aiRaw.email || prev.body.sender_email || null,\n      buyer_type: aiRaw.buyer_type || 'General',\n      buyer_category: buyerCategory,\n      target_area: aiRaw.target_area || 'Pocono Mountains',\n      budget: typeof aiRaw.budget === 'number' ? aiRaw.budget : null,\n      urgency_level: isHighIntent ? 'Hot' : (aiRaw.urgency_level || 'Medium'),\n      response_draft: cleanDraft,\n      is_real_lead: isRealLead\n    },\n    routing: {\n      is_agent_field_note: isAgentFieldNote,\n      is_hot_lead: isHotLead,\n      is_general_inquiry: isGeneralInquiry,\n      is_spam_dropped: !isRealLead,\n      next_follow_up_date: nextFollowUpDate\n    }\n  }\n};",
+        "mode": "runOnceForEachItem"
+      },
+      "position": [
+        1520,
+        352
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "b6645b5a-74c5-4d6d-bc36-44d25074b9a0",
+      "name": "Switch: Lead Triage Router",
+      "parameters": {
+        "options": {},
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "branch-a-hot",
+                    "leftValue": "={{ $json.routing.is_hot_lead }}",
+                    "operator": {
+                      "operation": "true",
+                      "singleValue": true,
+                      "type": "boolean"
+                    },
+                    "rightValue": true
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                }
+              },
+              "outputKey": "Branch A: Hot Lead",
+              "renameOutput": true
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "branch-b-general",
+                    "leftValue": "={{ $json.routing.is_general_inquiry }}",
+                    "operator": {
+                      "operation": "true",
+                      "singleValue": true,
+                      "type": "boolean"
+                    },
+                    "rightValue": true
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                }
+              },
+              "outputKey": "Branch B: General Inquiry",
+              "renameOutput": true
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "branch-c-field-note",
+                    "leftValue": "={{ $json.routing.is_agent_field_note }}",
+                    "operator": {
+                      "operation": "true",
+                      "singleValue": true,
+                      "type": "boolean"
+                    },
+                    "rightValue": true
+                  }
+                ],
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                }
+              },
+              "outputKey": "Branch C: the agent Field Note",
+              "renameOutput": true
+            }
+          ]
+        }
+      },
+      "position": [
+        1776,
+        352
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2
+    },
+    {
+      "credentials": {
+        "twilioApi": {
+          "id": "REPLACE_ME",
+          "name": "twilioApi (add your own)"
+        }
+      },
+      "disabled": true,
+      "id": "99d079fa-8278-447b-8e10-7fb1bee0e2d5",
+      "name": "Twilio: Priority Alert to the agent",
+      "parameters": {
+        "from": "+15555550100",
+        "message": "=🔥 HOT LEAD ALERT: {{ $('Switch: Lead Triage Router').item.json.extracted.prospect_name }} ({{ $('Switch: Lead Triage Router').item.json.extracted.phone_number || 'No Phone - Meta DM' }}) is asking about {{ $('Switch: Lead Triage Router').item.json.extracted.target_area }} ({{ $('Switch: Lead Triage Router').item.json.extracted.buyer_type }}). Reply now.",
+        "options": {},
+        "to": "+15555550123"
+      },
+      "position": [
+        2304,
+        80
+      ],
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1
+    },
+    {
+      "id": "6dd3be42-881d-4b03-9d26-c3311806bbb4",
+      "name": "IF: Prospect Phone Provided?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-has-phone",
+              "leftValue": "={{ $('Switch: Lead Triage Router').item.json.extracted.phone_number || '' }}",
+              "operator": {
+                "operation": "notEmpty",
+                "singleValue": true,
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        2544,
+        80
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "twilioApi": {
+          "id": "REPLACE_ME",
+          "name": "twilioApi (add your own)"
+        }
+      },
+      "disabled": true,
+      "id": "88e7b0b7-e198-487c-b578-59e99eb07c82",
+      "name": "Twilio: Send Auto-SMS to Prospect",
+      "parameters": {
+        "from": "+15555550100",
+        "message": "={{ $('Switch: Lead Triage Router').item.json.extracted.response_draft }}",
+        "options": {},
+        "to": "={{ $('Switch: Lead Triage Router').item.json.extracted.phone_number }}"
+      },
+      "position": [
+        2800,
+        0
+      ],
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "notionApi": {
+          "id": "REPLACE_ME",
+          "name": "notionApi (add your own)"
+        }
+      },
+      "id": "a50051d4-c49f-40d4-a88c-4faf114f5f97",
+      "name": "Notion: Log General Inquiry (Branch B)",
+      "parameters": {
+        "databaseId": {
+          "__rl": true,
+          "cachedResultName": "Leads",
+          "mode": "id",
+          "value": "YOUR_NOTION_DATABASE_ID"
+        },
+        "options": {},
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Phone|phone_number",
+              "phoneValue": "={{ $json.extracted.phone_number }}"
+            },
+            {
+              "emailValue": "={{ $json.extracted.email }}",
+              "key": "=Email|email"
+            },
+            {
+              "key": "Buyer Category|rich_text",
+              "textContent": "={{ $json.extracted.buyer_category }}"
+            },
+            {
+              "key": "Pocono Area|rich_text",
+              "textContent": "={{ $json.extracted.target_area }}"
+            },
+            {
+              "key": "Budget|number",
+              "numberValue": "={{ $json.extracted.budget }}"
+            },
+            {
+              "key": "Last Message|rich_text",
+              "textContent": "={{ $json.body.message }}"
+            },
+            {
+              "key": "Status|rich_text",
+              "textContent": "General Inquiry"
+            },
+            {
+              "date": "={{ $json.routing.next_follow_up_date }}",
+              "key": "Next Follow-Up Date|date"
+            },
+            {
+              "key": "Lead Source|rich_text",
+              "textContent": "={{ $json.body.source_label }}"
+            }
+          ]
+        },
+        "resource": "databasePage",
+        "title": "={{ $json.extracted.prospect_name }}"
+      },
+      "position": [
+        2064,
+        352
+      ],
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "dc54f06e-ffe6-4082-9459-d1e77df3a5fc",
+      "name": "IF: Meta Sender ID Present?",
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cond-has-meta-sender",
+              "leftValue": "={{ $('Code: Enforce Rules & Map Schema').item.json.body.meta_sender_id || '' }}",
+              "operator": {
+                "operation": "notEmpty",
+                "singleValue": true,
+                "type": "string"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "position": [
+        2544,
+        352
+      ],
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2
+    },
+    {
+      "disabled": true,
+      "id": "3b1a60e0-66e0-4704-803c-61a66c84094b",
+      "name": "Meta Graph API: Send/Queue DM Reply",
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "jsonBody": "={{ JSON.stringify({ recipient: { id: String($('Code: Enforce Rules & Map Schema').item.json.body.meta_sender_id) }, message: { text: String($('Code: Enforce Rules & Map Schema').item.json.extracted.response_draft || '') } }) }}",
+        "method": "POST",
+        "nodeCredentialType": "facebookGraphApi",
+        "options": {},
+        "sendBody": true,
+        "specifyBody": "json",
+        "url": "https://graph.facebook.com/v21.0/me/messages"
+      },
+      "position": [
+        2800,
+        288
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2
+    },
+    {
+      "credentials": {
+        "twilioApi": {
+          "id": "REPLACE_ME",
+          "name": "twilioApi (add your own)"
+        }
+      },
+      "disabled": true,
+      "id": "35751fe5-7195-408d-b4d8-190aa7e6b5cd",
+      "name": "Twilio: Confirm Field Note to the agent",
+      "parameters": {
+        "from": "+15555550100",
+        "message": "=✅ Field Note Logged in Notion: {{ $('Switch: Lead Triage Router').item.json.extracted.prospect_name }} ({{ $('Switch: Lead Triage Router').item.json.extracted.phone_number || 'No Phone' }}) | Area: {{ $('Switch: Lead Triage Router').item.json.extracted.target_area }} | Budget: ${{ $('Switch: Lead Triage Router').item.json.extracted.budget || 'TBD' }}",
+        "options": {},
+        "to": "+15555550123"
+      },
+      "position": [
+        2304,
+        608
+      ],
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "notionApi": {
+          "id": "REPLACE_ME",
+          "name": "notionApi (add your own)"
+        }
+      },
+      "id": "dc686712-035c-450d-987d-eab3a12510e3",
+      "name": "Branch A hot lead",
+      "parameters": {
+        "databaseId": {
+          "__rl": true,
+          "cachedResultName": "Leads",
+          "mode": "id",
+          "value": "YOUR_NOTION_DATABASE_ID"
+        },
+        "options": {},
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Phone|phone_number",
+              "phoneValue": "={{ $json.extracted.phone_number }}"
+            },
+            {
+              "emailValue": "={{ $json.extracted.email }}",
+              "key": "=Email|email"
+            },
+            {
+              "key": "Buyer Category|rich_text",
+              "textContent": "={{ $json.extracted.buyer_category }}"
+            },
+            {
+              "key": "Pocono Area|rich_text",
+              "textContent": "={{ $json.extracted.target_area }}"
+            },
+            {
+              "key": "Budget|number",
+              "numberValue": "={{ $json.extracted.budget }}"
+            },
+            {
+              "key": "Last Message|rich_text",
+              "textContent": "={{ $json.body.message }}"
+            },
+            {
+              "key": "Status|rich_text",
+              "textContent": "Hot Lead"
+            },
+            {
+              "date": "={{ $json.routing.next_follow_up_date }}",
+              "key": "Next Follow-Up Date|date"
+            },
+            {
+              "key": "Lead Source|rich_text",
+              "textContent": "={{ $json.body.source_label }}"
+            }
+          ]
+        },
+        "resource": "databasePage",
+        "title": "={{ $json.extracted.prospect_name }}"
+      },
+      "position": [
+        2064,
+        160
+      ],
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "notionApi": {
+          "id": "REPLACE_ME",
+          "name": "notionApi (add your own)"
+        }
+      },
+      "id": "40944d3a-bbd2-44a7-a962-2cbce8d89c14",
+      "name": "Create lead from field note",
+      "parameters": {
+        "databaseId": {
+          "__rl": true,
+          "cachedResultName": "Leads",
+          "mode": "id",
+          "value": "YOUR_NOTION_DATABASE_ID"
+        },
+        "options": {},
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Phone|phone_number",
+              "phoneValue": "={{ $json.extracted.phone_number }}"
+            },
+            {
+              "emailValue": "={{ $json.extracted.email }}",
+              "key": "=Email|email"
+            },
+            {
+              "key": "Buyer Category|rich_text",
+              "textContent": "={{ $json.extracted.buyer_category }}"
+            },
+            {
+              "key": "Pocono Area|rich_text",
+              "textContent": "={{ $json.extracted.target_area }}"
+            },
+            {
+              "key": "Budget|number",
+              "numberValue": "={{ $json.extracted.budget }}"
+            },
+            {
+              "key": "Last Message|rich_text",
+              "textContent": "={{ $json.body.message }}"
+            },
+            {
+              "key": "Status|rich_text",
+              "textContent": "=New Lead"
+            },
+            {
+              "date": "={{ $json.routing.next_follow_up_date }}",
+              "key": "Next Follow-Up Date|date"
+            },
+            {
+              "key": "Lead Source|rich_text",
+              "textContent": "={{ $json.body.source_label }}"
+            }
+          ]
+        },
+        "resource": "databasePage",
+        "title": "={{ $json.extracted.prospect_name }}"
+      },
+      "position": [
+        2080,
+        560
+      ],
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "gmailOAuth2 (add your own)"
+        }
+      },
+      "disabled": true,
+      "id": "ec3708eb-8eed-4042-a7a1-c3749ce58953",
+      "name": "Gmail Trigger",
+      "parameters": {
+        "filters": {},
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        416
+      ],
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4
+    }
+  ],
+  "settings": {
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "active": false
+}

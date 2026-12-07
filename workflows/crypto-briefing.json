@@ -1,0 +1,372 @@
+{
+  "connections": {
+    "Alpha Vantage (Blockchain & DeFi)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "NewsData.io (Crypto Breaking)",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Markdown",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "ETH_Price": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "UNI_Price",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "index": 0,
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel"
+          }
+        ]
+      ]
+    },
+    "Markdown": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send a message",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Marketaux (Crypto Assets)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Alpha Vantage (Blockchain & DeFi)",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "NewsData.io (Crypto Breaking)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Normalize & Deduplicate",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize & Deduplicate": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Basic LLM Chain",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "ETH_Price",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "UNI_Price": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "XRP_Price",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "XRP_Price": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Marketaux (Crypto Assets)",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "name": "Crypto Updates - Sequential Macro Feed",
+  "nodes": [
+    {
+      "id": "51b13228-555c-4f5c-a87f-1e6fc4e670d0",
+      "name": "Schedule Trigger",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "expression": "0 9 * * 1-7",
+              "field": "cronExpression"
+            }
+          ]
+        }
+      },
+      "position": [
+        -208,
+        0
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3
+    },
+    {
+      "id": "834669e7-b1dd-494a-8e4e-cc9fd08e8388",
+      "name": "ETH_Price",
+      "parameters": {
+        "options": {},
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "BINANCE:ETHUSDT"
+            },
+            {
+              "name": "token",
+              "value": "YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "url": "https://finnhub.io/api/v1/quote"
+      },
+      "position": [
+        -32,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4
+    },
+    {
+      "id": "d679489b-ff95-4d75-bf75-ac04a153dbc1",
+      "name": "UNI_Price",
+      "parameters": {
+        "options": {},
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "BINANCE:UNIUSDT"
+            },
+            {
+              "name": "token",
+              "value": "YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "url": "https://finnhub.io/api/v1/quote"
+      },
+      "position": [
+        160,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4
+    },
+    {
+      "id": "548ce01d-84ad-4ab1-acd4-813159e78211",
+      "name": "XRP_Price",
+      "parameters": {
+        "options": {},
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "symbol",
+              "value": "BINANCE:XRPUSDT"
+            },
+            {
+              "name": "token",
+              "value": "YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "url": "https://finnhub.io/api/v1/quote"
+      },
+      "position": [
+        336,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4
+    },
+    {
+      "continueOnFail": true,
+      "id": "dd1412a9-ea20-40ba-912f-8dd131d6b13c",
+      "name": "Marketaux (Crypto Assets)",
+      "parameters": {
+        "options": {
+          "timeout": 7000
+        },
+        "url": "https://api.marketaux.com/v1/news/all?symbols=ETH,XRP,UNI&filter_entities=true&language=en&api_token=YOUR_API_KEY"
+      },
+      "position": [
+        544,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4
+    },
+    {
+      "continueOnFail": true,
+      "id": "94172789-ce7c-46c5-93fd-8be80bc42871",
+      "name": "Alpha Vantage (Blockchain & DeFi)",
+      "parameters": {
+        "options": {
+          "timeout": 7000
+        },
+        "url": "https://www.alphavantage.co/query?function=NEWS_SENTIMENT&topics=blockchain&tickers=CRYPTO:ETH,CRYPTO:XRP,CRYPTO:UNI&limit=15&apikey=YOUR_API_KEY"
+      },
+      "position": [
+        736,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4
+    },
+    {
+      "continueOnFail": true,
+      "id": "00e2e83b-6f36-4c70-a26b-9c2276f3cb72",
+      "name": "NewsData.io (Crypto Breaking)",
+      "parameters": {
+        "options": {
+          "timeout": 7000
+        },
+        "url": "https://newsdata.io/api/1/latest?apikey=YOUR_API_KEY&q=%22crypto%22%20OR%20%22Ethereum%22%20OR%20%22XRP%22%20OR%20%22Uniswap%22&category=technology,business&language=en"
+      },
+      "position": [
+        944,
+        0
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4
+    },
+    {
+      "id": "5243f3ae-4fea-4fe8-bc38-5c92645068cd",
+      "name": "Normalize & Deduplicate",
+      "parameters": {
+        "jsCode": "const items = [];\n\n// 1. Process Marketaux\ntry {\n  const mData = $('Marketaux (Crypto Assets)').first().json.data || [];\n  for (const item of mData) {\n    if (item.title) {\n      items.push({\n        headline: item.title,\n        summary: item.description || item.snippet || '',\n        source: 'Marketaux',\n        datetime: item.published_at || new Date().toISOString()\n      });\n    }\n  }\n} catch (e) {}\n\n// 2. Process Alpha Vantage\ntry {\n  const avData = $('Alpha Vantage (Blockchain & DeFi)').first().json.feed || [];\n  for (const item of avData) {\n    if (item.title) {\n      items.push({\n        headline: item.title,\n        summary: item.summary || '',\n        source: 'Alpha Vantage',\n        datetime: item.time_published || new Date().toISOString()\n      });\n    }\n  }\n} catch (e) {}\n\n// 3. Process NewsData.io\ntry {\n  const ndData = $('NewsData.io (Crypto Breaking)').first().json.results || [];\n  for (const item of ndData) {\n    if (item.title) {\n      items.push({\n        headline: item.title,\n        summary: item.description || '',\n        source: 'NewsData',\n        datetime: item.pubDate || new Date().toISOString()\n      });\n    }\n  }\n} catch (e) {}\n\n// Deduplicate by headline\nconst seen = new Set();\nconst uniqueItems = [];\nfor (const item of items) {\n  const key = item.headline.toLowerCase().trim();\n  if (!seen.has(key)) {\n    seen.add(key);\n    uniqueItems.push(item);\n  }\n}\n\n// Sort descending by recency and take top 25\nuniqueItems.sort((a, b) => new Date(b.datetime) - new Date(a.datetime));\nreturn [{ json: { articles: uniqueItems.slice(0, 25) } }];"
+      },
+      "position": [
+        1136,
+        0
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "3b1cb7ce-644f-43df-8879-25008379bf47",
+      "name": "Basic LLM Chain",
+      "parameters": {
+        "batching": {},
+        "promptType": "define",
+        "text": "=You are a senior digital asset macro research analyst specializing in layer-1 networks, decentralized finance (DeFi), and crypto liquidity. Synthesize the incoming live market pricing and aggregated institutional news feeds into a comprehensive, professional intelligence briefing for today's session.\n\nCompletely omit introductory greetings or conversational filler. Provide concrete numbers, specific network developments, protocol metrics, and regulatory context. Use low jargon, zero fluff, and no em dashes.\n\n### LIVE ASSET METRICS\n[Ethereum - ETH]\n- Current Price: ${{ $('ETH_Price').first().json.c }}\n- 24h High: ${{ $('ETH_Price').first().json.h }}\n- 24h Low: ${{ $('ETH_Price').first().json.l }}\n- Daily Range: ${{ ($('ETH_Price').first().json.h - $('ETH_Price').first().json.l).toFixed(2) }}\n- Volatility ATR Proxy: ${{ (($('ETH_Price').first().json.h - $('ETH_Price').first().json.l) * 0.195).toFixed(2) }}\n\n[Uniswap - UNI]\n- Current Price: ${{ $('UNI_Price').first().json.c }}\n- 24h High: ${{ $('UNI_Price').first().json.h }}\n- 24h Low: ${{ $('UNI_Price').first().json.l }}\n- Daily Range: ${{ ($('UNI_Price').first().json.h - $('UNI_Price').first().json.l).toFixed(4) }}\n- Volatility ATR Proxy: ${{ (($('UNI_Price').first().json.h - $('UNI_Price').first().json.l) * 0.195).toFixed(4) }}\n\n[Ripple - XRP]\n- Current Price: ${{ $('XRP_Price').first().json.c }}\n- 24h High: ${{ $('XRP_Price').first().json.h }}\n- 24h Low: ${{ $('XRP_Price').first().json.l }}\n- Daily Range: ${{ ($('XRP_Price').first().json.h - $('XRP_Price').first().json.l).toFixed(4) }}\n- Volatility ATR Proxy: ${{ (($('XRP_Price').first().json.h - $('XRP_Price').first().json.l) * 0.195).toFixed(4) }}\n\n### AGGREGATED INSTITUTIONAL & BREAKING CRYPTO NEWS\n{{ $('Normalize & Deduplicate').first().json.articles.map(item => \"[\" + item.source + \"] \" + item.headline + \": \" + item.summary).join(\"\\n\") }}\n\n---\n\n# DIGITAL ASSET & CRYPTO MACRO BRIEFING\n*Date: {{ $now.format('MMMM dd, yyyy') }} | Global Market Intelligence*\n\n---\n\n### 1. OVERALL DIGITAL ASSET REGIME & SENTIMENT\n* **Market Regime:** [Direct assessment of whether conditions reflect Bullish Expansion, Aggressive De-risking, or Consolidation]\n* **Macro Liquidity Driver:** [2-to-3 sentence synthesis of the central story driving crypto markets, such as stablecoin supply, global yields, or Bitcoin ETF flows]\n* **Regulatory & Institutional Climate:** [Key updates on SEC proceedings, global central bank policies, or institutional custody developments]\n\n---\n\n### 2. CORE ASSET DEEP-DIVES\n\n#### ETHEREUM ($ETH)\n* **Network Activity & Protocol Upgrades:** [Key headlines affecting gas fees, Layer-2 rollup throughput, staking yields, or validator participation]\n* **Price Structure & Volatility Context:** [Analyze current price (${{ $('ETH_Price').first().json.c }}) relative to the daily range and volatility ATR proxy (${{ (($('ETH_Price').first().json.h - $('ETH_Price').first().json.l) * 0.195).toFixed(2) }}), highlighting key support floors and overhead resistance]\n* **Asset Outlook:** [Actionable analysis of spot ETF flows, institutional staking demand, or systemic risk factors]\n\n#### UNISWAP ($UNI)\n* **DEX Volume & Liquidity Trends:** [Headline impacts on decentralized exchange volume, automated market maker (AMM) fee generation, or Uniswap v4 / layer-2 deployments]\n* **Price Structure & Volatility Context:** [Analyze current price (${{ $('UNI_Price').first().json.c }}) against the daily volatility proxy (${{ (($('UNI_Price').first().json.h - $('UNI_Price').first().json.l) * 0.195).toFixed(4) }}), noting supply shelves and demand zones]\n* **Asset Outlook:** [Governance proposals, regulatory scrutiny on DeFi protocols, or protocol revenue fee-switch developments]\n\n#### RIPPLE ($XRP)\n* **Cross-Border Utility & Institutional Adoption:** [Key headlines on RippleNet institutional payment corridors, RLUSD stablecoin rollout, or enterprise partnerships]\n* **Price Structure & Volatility Context:** [Analyze current price (${{ $('XRP_Price').first().json.c }}) against the daily volatility proxy (${{ (($('XRP_Price').first().json.h - $('XRP_Price').first().json.l) * 0.195).toFixed(4) }}), highlighting reaction levels]\n* **Asset Outlook:** [Legal clarity, exchange listing dynamics, and cross-asset correlation against broader altcoin market shifts]\n\n---\n\n### 3. DEFI, ALTCOIN BREADTH & SECTOR FLOWS\n* **Layer-1 & Layer-2 Ecosystem Dynamics:** [Capital rotations between Solana, Ethereum rollups, and emerging smart contract chains]\n* **Stablecoin Flows & Derivatives Metrics:** [Total stablecoin market cap changes, funding rates, or open interest spikes signaling potential liquidation cascades]"
+      },
+      "position": [
+        1344,
+        0
+      ],
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9
+    },
+    {
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_ME",
+          "name": "googlePalmApi (add your own)"
+        }
+      },
+      "id": "05f75b78-11e0-4ba0-8a69-336abc54a389",
+      "name": "Google Gemini Chat Model",
+      "parameters": {
+        "modelName": "models/gemini-3.6-flash",
+        "options": {}
+      },
+      "position": [
+        1344,
+        192
+      ],
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1
+    },
+    {
+      "id": "ef66501d-3374-46a1-8521-a1209c9d2605",
+      "name": "Markdown",
+      "parameters": {
+        "destinationKey": "html_body",
+        "markdown": "={{ $json.text }}",
+        "mode": "markdownToHtml",
+        "options": {}
+      },
+      "position": [
+        1632,
+        0
+      ],
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "gmailOAuth2 (add your own)"
+        }
+      },
+      "id": "35984fee-f69f-4541-a0e9-31c5117f64c4",
+      "name": "Send a message",
+      "parameters": {
+        "message": "=<style>\n  .briefing-card h2 {\n    color: #0f172a !important;\n    font-size: 18px !important;\n    font-weight: 800 !important;\n    border-bottom: 2px solid #cbd5e1;\n    padding-bottom: 6px;\n    margin-top: 36px !important;\n    margin-bottom: 18px !important;\n    text-transform: uppercase;\n    letter-spacing: 0.75px;\n  }\n  .briefing-card h4 {\n    color: #1e293b !important;\n    font-size: 15px !important;\n    font-weight: 700 !important;\n    margin-top: 24px !important;\n    margin-bottom: 10px !important;\n    text-transform: uppercase;\n  }\n  .briefing-card p {\n    font-size: 15px !important;\n    line-height: 1.75 !important;\n    color: #334155 !important;\n    margin-top: 0 !important;\n    margin-bottom: 20px !important;\n  }\n  .briefing-card strong {\n    color: #0f172a !important;\n    font-weight: 700 !important;\n  }\n  .briefing-card ul {\n    padding-left: 0 !important;\n    list-style-type: none !important;\n    margin-top: 0 !important;\n    margin-bottom: 0 !important;\n  }\n  .briefing-card ul > li {\n    border: 1px solid #e2e8f0 !important;\n    background-color: #ffffff !important;\n    padding: 16px !important;\n    margin-bottom: 14px !important;\n    border-radius: 8px !important;\n    font-size: 15px !important;\n    line-height: 1.7 !important;\n  }\n</style>\n\n<div style=\"background-color: #f1f5f9; padding: 40px 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\">\n  <div class=\"briefing-card\" style=\"background-color: #ffffff; max-width: 650px; margin: 0 auto; border-radius: 12px; padding: 40px; border: 1px solid #e2e8f0; box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.05);\">\n    <div style=\"display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 16px;\">\n      <span style=\"background-color: #0f172a; color: #ffffff; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; padding: 6px 14px; border-radius: 20px;\">\n        Digital Asset Intelligence\n      </span>\n      <span style=\"font-size: 12px; color: #64748b; font-weight: 600; letter-spacing: 0.5px;\">\n        ETH // UNI // XRP\n      </span>\n    </div>\n\n    {{ $json.html_body }}\n    \n    <hr style=\"border: 0; border-top: 1px solid #e2e8f0; margin: 40px 0 20px 0;\">\n    <p style=\"font-size: 11px !important; color: #94a3b8 !important; text-align: center; margin: 0 !important; letter-spacing: 1px; font-weight: 600;\">\n      AUTOMATION PIPELINE // DATA VERIFIED\n    </p>\n  </div>\n</div>",
+        "options": {},
+        "sendTo": "you@example.com",
+        "subject": "=Daily Crypto Intelligence Briefing - {{ $today.format('yyyy-MM-dd') }}"
+      },
+      "position": [
+        1792,
+        0
+      ],
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2
+    }
+  ],
+  "settings": {
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "active": false
+}

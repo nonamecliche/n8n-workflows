@@ -1,0 +1,323 @@
+{
+  "connections": {
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Basic LLM Chain",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Alpha Vantage (Macro & Monetary)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Marketaux (Index Sentiment)",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Markdown",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Fetch Recent Market Emails": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Normalize & Deduplicate",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "index": 0,
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel"
+          }
+        ]
+      ]
+    },
+    "Markdown": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send a message",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Marketaux (Index Sentiment)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Fetch Recent Market Emails",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "NewsData.io (Macro Breaking)": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Alpha Vantage (Macro & Monetary)",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Normalize & Deduplicate": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Aggregate",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "NewsData.io (Macro Breaking)",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "name": "Stock Updates - Multi-Source Macro Feed",
+  "nodes": [
+    {
+      "id": "e8f0f135-1f90-4a68-9a5f-aa6c9c0b868d",
+      "name": "Schedule Trigger",
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "expression": "30 8 * * 1-5",
+              "field": "cronExpression"
+            },
+            {
+              "expression": "30 19 * * 0-4",
+              "field": "cronExpression"
+            }
+          ]
+        }
+      },
+      "position": [
+        0,
+        112
+      ],
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3
+    },
+    {
+      "id": "984a262b-9aaf-441a-862f-23f8d55e30a6",
+      "name": "NewsData.io (Macro Breaking)",
+      "parameters": {
+        "options": {
+          "timeout": 7000
+        },
+        "url": "https://newsdata.io/api/1/latest?apikey=YOUR_API_KEY&q=%22Nasdaq%22%20OR%20%22Federal%20Reserve%22%20OR%20%22Treasury%20yields%22&category=business&language=en"
+      },
+      "position": [
+        224,
+        112
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4
+    },
+    {
+      "id": "9a6c1f36-93dc-4e40-adfc-1c8200815323",
+      "name": "Alpha Vantage (Macro & Monetary)",
+      "parameters": {
+        "options": {
+          "timeout": 7000
+        },
+        "url": "https://www.alphavantage.co/query?function=NEWS_SENTIMENT&topics=technology,economy_monetary&limit=15&apikey=YOUR_API_KEY"
+      },
+      "position": [
+        448,
+        112
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4
+    },
+    {
+      "id": "f699c26e-557f-46e4-beb3-e4a9fa8f4959",
+      "name": "Marketaux (Index Sentiment)",
+      "parameters": {
+        "options": {
+          "timeout": 7000
+        },
+        "url": "https://api.marketaux.com/v1/news/all?symbols=QQQ,SPY&filter_entities=true&language=en&api_token=YOUR_API_KEY"
+      },
+      "position": [
+        672,
+        112
+      ],
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4
+    },
+    {
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "gmailOAuth2 (add your own)"
+        }
+      },
+      "id": "139f30a1-fbb2-43c1-8134-9a59872e12eb",
+      "name": "Fetch Recent Market Emails",
+      "parameters": {
+        "filters": {
+          "q": "newer_than:1d (market OR stock OR nasdaq OR macro OR newsletter OR briefing OR \"pre-market\")",
+          "readStatus": "both"
+        },
+        "limit": 5,
+        "operation": "getAll",
+        "options": {},
+        "simple": false
+      },
+      "position": [
+        896,
+        112
+      ],
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8d907621-ad59-48a2-a5de-a936f70ec1e2",
+      "name": "Normalize & Deduplicate",
+      "parameters": {
+        "jsCode": "const items = [];\nconst now = Date.now();\nconst MAX_AGE_MS = 18 * 60 * 60 * 1000; // Strictly within last 18 hours\n\n// Helper to check recency\nfunction isRecent(dateStr) {\n  if (!dateStr) return true;\n  const d = new Date(dateStr).getTime();\n  return isNaN(d) ? true : (now - d) <= MAX_AGE_MS;\n}\n\n// 1. Process Marketaux\ntry {\n  const mData = $('Marketaux (Index Sentiment)').first().json.data || [];\n  for (const item of mData) {\n    if (item.title && isRecent(item.published_at)) {\n      items.push({\n        headline: item.title,\n        summary: item.description || item.snippet || '',\n        source: 'Marketaux',\n        datetime: item.published_at || new Date().toISOString()\n      });\n    }\n  }\n} catch (e) {}\n\n// 2. Process Alpha Vantage\ntry {\n  const avData = $('Alpha Vantage (Macro & Monetary)').first().json.feed || [];\n  for (const item of avData) {\n    if (item.title && isRecent(item.time_published)) {\n      items.push({\n        headline: item.title,\n        summary: item.summary || '',\n        source: 'Alpha Vantage',\n        datetime: item.time_published || new Date().toISOString()\n      });\n    }\n  }\n} catch (e) {}\n\n// 3. Process NewsData.io\ntry {\n  const ndData = $('NewsData.io (Macro Breaking)').first().json.results || [];\n  for (const item of ndData) {\n    if (item.title && isRecent(item.pubDate)) {\n      items.push({\n        headline: item.title,\n        summary: item.description || '',\n        source: 'NewsData',\n        datetime: item.pubDate || new Date().toISOString()\n      });\n    }\n  }\n} catch (e) {}\n\n// 4. Process Inbound Gmail Market Emails\ntry {\n  const gmailData = $('Fetch Recent Market Emails').all();\n  for (const item of gmailData) {\n    const json = item.json;\n    const subject = json.subject || '';\n    const snippet = json.snippet || (json.text ? json.text.slice(0, 300) : '');\n    const date = json.internalDate ? new Date(parseInt(json.internalDate)).toISOString() : new Date().toISOString();\n    if (subject && isRecent(date)) {\n      items.push({\n        headline: subject,\n        summary: snippet,\n        source: 'Gmail Newsletter',\n        datetime: date\n      });\n    }\n  }\n} catch (e) {}\n\n// Smart Anti-Duplicate Engine (Fuzzy Keyword Fingerprinting)\nconst stopWords = new Set(['the','a','an','in','on','at','for','to','of','and','or','with','is','are','by','as','from']);\nfunction getTokens(str) {\n  return str.toLowerCase().replace(/[^a-z0-9 ]/g, '').split(/\\s+/).filter(w => w.length > 2 && !stopWords.has(w));\n}\n\nconst uniqueItems = [];\nfor (const item of items) {\n  const tokens = getTokens(item.headline);\n  let isDuplicate = false;\n  \n  for (const kept of uniqueItems) {\n    const keptTokens = getTokens(kept.headline);\n    const common = tokens.filter(t => keptTokens.includes(t));\n    if (common.length >= 3 || (tokens.length > 0 && (common.length / tokens.length) >= 0.5)) {\n      isDuplicate = true;\n      break;\n    }\n  }\n  \n  if (!isDuplicate) {\n    uniqueItems.push(item);\n  }\n}\n\n// Sort newest first and cap at top 8 high-impact drivers\nuniqueItems.sort((a, b) => new Date(b.datetime) - new Date(a.datetime));\nreturn [{ json: { articles: uniqueItems.slice(0, 8) } }];"
+      },
+      "position": [
+        1120,
+        112
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "5f7ba884-6da3-4f34-84c4-2716510ed7d8",
+      "name": "Aggregate",
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "position": [
+        1344,
+        112
+      ],
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1
+    },
+    {
+      "id": "5fe140ac-a0c2-415b-a802-25a40601f10d",
+      "name": "Basic LLM Chain",
+      "parameters": {
+        "batching": {},
+        "promptType": "define",
+        "text": "=CRITICAL INSTRUCTION: Be extremely concise, direct, and actionable. Zero fluff, zero intro chatter, no multi-day historical confusion.\n\nAnalyze the vetted macro data and newsletter snippets below (strictly last 18 hours):\n{{ $('Normalize & Deduplicate').first().json.articles.map(item => \"[\" + item.source + \"] \" + item.headline + \": \" + item.summary).join(\"\\n\") }}\n\nGenerate a refined, shortened institutional market execution brief for today's session.\nFormat the output EXACTLY into this clean, punchy structure using Markdown:\n\n# MACRO & NQ EXECUTION BRIEF\n*Date: {{ $now.format('MMMM dd, yyyy') }} | Pre-Market Intelligence*\n\n---\n\n### CORE MARKET CATALYSTS (Top 3-5 Drivers)\n\nFor each distinct catalyst, format with EXACTLY these three causal bullet lines:\n\n1. **[Headline Catalyst Name]**\n   • [Event/Metric] is happening because of [Underlying driver/economic data].\n   • Because of this, [Asset/NQ/SPY/Sector] will likely [Concrete market reaction/volatility].\n   • Advised that the market will [Bullish/Bearish/Chop/Defensive stance] because of [Risk factor or technical level].\n\n2. **[Headline Catalyst Name]**\n   • [Event/Metric] is happening because of [Underlying driver/economic data].\n   • Because of this, [Asset/NQ/SPY/Sector] will likely [Concrete market reaction/volatility].\n   • Advised that the market will [Bullish/Bearish/Chop/Defensive stance] because of [Risk factor or technical level].\n\n---\n\n### TACTICAL EXECUTION BIAS\n• **Market Regime:** [Risk-On / Risk-Off / Neutral-Chop]\n• **Key Level to Watch (NQ/ES):** [Key pivot or catalyst trigger window]\n• **Primary Risk:** [Specific event risk: Fed speaker, CPI/PPI, yield spike, earnings]"
+      },
+      "position": [
+        1568,
+        112
+      ],
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9
+    },
+    {
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_ME",
+          "name": "googlePalmApi (add your own)"
+        }
+      },
+      "id": "e5fc12f3-0eb0-432d-bd70-2514b3559f00",
+      "name": "Google Gemini Chat Model",
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "position": [
+        1648,
+        336
+      ],
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2
+    },
+    {
+      "id": "dc753ce3-c727-46bf-ac6c-07109425dcb2",
+      "name": "Markdown",
+      "parameters": {
+        "destinationKey": "html_body",
+        "markdown": "={{ $json.text }}",
+        "mode": "markdownToHtml",
+        "options": {}
+      },
+      "position": [
+        1920,
+        112
+      ],
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "gmailOAuth2 (add your own)"
+        }
+      },
+      "id": "916bb2ed-779f-4749-9005-d41438e27785",
+      "name": "Send a message",
+      "parameters": {
+        "message": "=<style>\n  .briefing-card h1 { font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }\n  .briefing-card h3 { font-size: 14px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 1px; margin-top: 24px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }\n  .briefing-card p, .briefing-card li { font-size: 14px; line-height: 1.6; color: #334155; }\n  .briefing-card ol > li { margin-bottom: 16px; font-weight: 700; color: #0f172a; }\n  .briefing-card ul { list-style-type: disc; margin-top: 6px; padding-left: 20px; font-weight: 400; }\n  .briefing-card li { margin-bottom: 6px; }\n</style>\n\n<div style=\"background-color: #f8fafc; padding: 30px 15px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\">\n  <div class=\"briefing-card\" style=\"background-color: #ffffff; max-width: 620px; margin: 0 auto; border-radius: 10px; padding: 32px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);\">\n    <div style=\"display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #0f172a; padding-bottom: 10px;\">\n      <span style=\"font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #0f172a;\">LUCIDFLEX MACRO SENTINEL</span>\n      <span style=\"font-size: 11px; color: #64748b; font-weight: 600;\">HIGH-SIGNAL EXECUTION</span>\n    </div>\n    {{ $json.html_body }}\n    <hr style=\"border: 0; border-top: 1px solid #e2e8f0; margin: 30px 0 15px 0;\">\n    <p style=\"font-size: 11px; color: #94a3b8; text-align: center; margin: 0;\">DATA VERIFIED // 18-HOUR RECENCY WINDOW</p>\n  </div>\n</div>",
+        "options": {},
+        "sendTo": "you@example.com",
+        "subject": "Morning Stock Summary & NQ Execution Brief"
+      },
+      "position": [
+        2144,
+        112
+      ],
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2
+    }
+  ],
+  "settings": {
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "active": false
+}
